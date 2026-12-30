@@ -556,16 +556,11 @@ function applySharedReport(data) {
   renderReport(data);
 }
 
-function calculateScore() {
-  const target = mbtiCast[state.targetIndex];
-  const weights = [0.42, 0.32, 0.16, 0.1];
-  const functionFit = target.stack.reduce(
-    (sum, fn, index) => sum + clamp(state.traitScores[fn] || 0, 0, 100) * weights[index],
-    0,
-  );
-  const progressBonus = Math.min(state.recaps.length * 2, 20);
-  const raw = 18 + functionFit * 0.72 + progressBonus;
-  return clamp(Math.round(raw), 18, 98);
+function calculateScore(recaps = state.recaps) {
+  const alignments = recaps.map((item) => item.alignment).filter(Number.isFinite);
+  if (!alignments.length) return 0;
+  const total = alignments.reduce((sum, value) => sum + clamp(value, 0, 100), 0);
+  return Math.round(total / alignments.length);
 }
 
 function getMissingTraits(scores, target) {
