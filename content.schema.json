@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zhenhuan MBTI content bundle",
+  "type": "object",
+  "required": [
+    "version",
+    "cast",
+    "functionMap",
+    "rounds"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 2
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/persona"
+      }
+    },
+    "functionMap": {
+      "$ref": "#/$defs/functionMap"
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/round"
+      }
+    }
+  },
+  "$defs": {
+    "persona": {
+      "type": "object",
+      "required": [
+        "mbti",
+        "character",
+        "title",
+        "id",
+        "portrait",
+        "stack",
+        "virtues",
+        "trait"
+      ],
+      "properties": {
+        "mbti": {
+          "type": "string",
+          "pattern": "^[IE][NS][TF][JP]$"
+        },
+        "character": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "portrait": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "sprite": {
+          "type": "string",
+          "enum": [
+            "zhenhuan",
+            "huafei",
+            "anlingrong",
+            "emperor"
+          ]
+        },
+        "stack": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "enum": [
+              "Ni",
+              "Ne",
+              "Si",
+              "Se",
+              "Ti",
+              "Te",
+              "Fi",
+              "Fe"
+            ]
+          },
+          "maxItems": 4
+        },
+        "virtues": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "Ni",
+              "Ne",
+              "Si",
+              "Se",
+              "Ti",
+              "Te",
+              "Fi",
+              "Fe"
+            ]
+          },
+          "maxItems": 2
+        },
+        "trait": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "required": [
+        "label",
+        "text",
+        "traits",
+        "principles",
+        "fit",
+        "delta",
+        "recap"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "Ni",
+              "Ne",
+              "Si",
+              "Se",
+              "Ti",
+              "Te",
+              "Fi",
+              "Fe"
+            ]
+          }
+        },
+        "principles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fit": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 3
+        },
+        "delta": {
+          "type": "object",
+          "required": [
+            "heart",
+            "prestige",
+            "clarity"
+          ],
+          "properties": {
+            "heart": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "prestige": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "clarity": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        "recap": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "required": [
+        "title",
+        "scene",
+        "speaker",
+        "speakerId",
+        "text",
+        "cast",
+        "focus",
+        "choices",
+        "sceneArt",
+        "palace",
+        "lesson"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene": {
+          "type": "string",
+          "minLength": 1
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "speakerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "palace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lesson": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cast": {
+          "type": "object"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/choice"
+          }
+        },
+        "sceneArt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        }
+      }
+    },
+    "functionMap": {
+      "type": "object",
+      "required": [
+        "traits",
+        "functionBrief",
+        "typeStacks",
+        "choiceFunctionMap"
+      ],
+      "properties": {
+        "traits": {
+          "type": "object",
+          "required": [
+            "Ni",
+            "Ne",
+            "Si",
+            "Se",
+            "Ti",
+            "Te",
+            "Fi",
+            "Fe"
+          ],
+          "properties": {
+            "Ni": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Ne": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Si": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Se": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Ti": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Te": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Fi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Fe": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "functionBrief": {
+          "type": "object",
+          "required": [
+            "Ni",
+            "Ne",
+            "Si",
+            "Se",
+            "Ti",
+            "Te",
+            "Fi",
+            "Fe"
+          ],
+          "properties": {
+            "Ni": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Ne": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Si": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Se": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Ti": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Te": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Fi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Fe": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "typeStacks": {
+          "type": "object"
+        },
+        "choiceFunctionMap": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
