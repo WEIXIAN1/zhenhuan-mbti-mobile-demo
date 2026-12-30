@@ -1,0 +1,293 @@
+[
+  {
+    "mbti": "INFJ",
+    "character": "甄嬛",
+    "title": "清醒谋局者",
+    "id": "zhenhuan",
+    "portrait": 0,
+    "sprite": "zhenhuan",
+    "virtues": [
+      "Ni",
+      "Fe"
+    ],
+    "trait": "荣格功能栈：主导 内倾直觉 Ni，辅助 外倾情感 Fe。看懂局势，也能在心软之前先留证据。",
+    "stack": [
+      "Ni",
+      "Fe",
+      "Ti",
+      "Se"
+    ]
+  },
+  {
+    "mbti": "ENTJ",
+    "character": "华妃",
+    "title": "压场执行官",
+    "id": "huafei",
+    "portrait": 1,
+    "sprite": "huafei",
+    "virtues": [
+      "Te",
+      "Ni"
+    ],
+    "trait": "荣格功能栈：主导 外倾思维 Te，辅助 内倾直觉 Ni。气势先到，决定后到，最会把场面压回自己手里。",
+    "stack": [
+      "Te",
+      "Ni",
+      "Se",
+      "Fi"
+    ]
+  },
+  {
+    "mbti": "INFP",
+    "character": "安陵容",
+    "title": "高敏感观察者",
+    "id": "anlingrong",
+    "portrait": 2,
+    "sprite": "anlingrong",
+    "virtues": [
+      "Fi",
+      "Ne"
+    ],
+    "trait": "荣格功能栈：主导 内倾情感 Fi，辅助 外倾直觉 Ne。容易受伤，也最能捕捉别人一句话里的风向。",
+    "stack": [
+      "Fi",
+      "Ne",
+      "Si",
+      "Te"
+    ]
+  },
+  {
+    "mbti": "ESTJ",
+    "character": "皇后",
+    "title": "规则掌控者",
+    "id": "queen",
+    "portrait": 3,
+    "virtues": [
+      "Te",
+      "Si"
+    ],
+    "trait": "荣格功能栈：主导 外倾思维 Te，辅助 内倾感觉 Si。擅长制度、流程和长期伏笔，强项是让局面看起来合规。",
+    "stack": [
+      "Te",
+      "Si",
+      "Ne",
+      "Fi"
+    ]
+  },
+  {
+    "mbti": "ENFJ",
+    "character": "沈眉庄",
+    "title": "温柔骨气派",
+    "id": "meizhuang",
+    "portrait": 4,
+    "virtues": [
+      "Fe",
+      "Ni"
+    ],
+    "trait": "荣格功能栈：主导 外倾情感 Fe，辅助 内倾直觉 Ni。温柔不是软弱，关键时刻会把体面和底线一起守住。",
+    "stack": [
+      "Fe",
+      "Ni",
+      "Se",
+      "Ti"
+    ]
+  },
+  {
+    "mbti": "ENTP",
+    "character": "曹琴默",
+    "title": "话术拆局师",
+    "id": "caoqinmo",
+    "portrait": 5,
+    "virtues": [
+      "Ne",
+      "Ti"
+    ],
+    "trait": "荣格功能栈：主导 外倾直觉 Ne，辅助 内倾思维 Ti。最会借别人的话开路，也最会让问题自己浮上来。",
+    "stack": [
+      "Ne",
+      "Ti",
+      "Fe",
+      "Si"
+    ]
+  },
+  {
+    "mbti": "ESTP",
+    "character": "祺贵人",
+    "title": "现场冲锋型",
+    "id": "qiguiren",
+    "portrait": 6,
+    "virtues": [
+      "Se",
+      "Ti"
+    ],
+    "trait": "荣格功能栈：主导 外倾感觉 Se，辅助 内倾思维 Ti。敢冲敢说，学习重点是把火力对准证据，而不是情绪。",
+    "stack": [
+      "Se",
+      "Ti",
+      "Fe",
+      "Ni"
+    ]
+  },
+  {
+    "mbti": "ISTJ",
+    "character": "敬妃",
+    "title": "稳定秩序派",
+    "id": "jingfei",
+    "portrait": 7,
+    "virtues": [
+      "Si",
+      "Te"
+    ],
+    "trait": "荣格功能栈：主导 内倾感觉 Si，辅助 外倾思维 Te。不抢风头，但会把人和事都安放在最稳的位置。",
+    "stack": [
+      "Si",
+      "Te",
+      "Fi",
+      "Ne"
+    ]
+  },
+  {
+    "mbti": "ISFJ",
+    "character": "槿汐",
+    "title": "关系护城河",
+    "id": "jinxi",
+    "portrait": 8,
+    "virtues": [
+      "Si",
+      "Fe"
+    ],
+    "trait": "荣格功能栈：主导 内倾感觉 Si，辅助 外倾情感 Fe。能照顾情绪，也懂得把退路提前铺好。",
+    "stack": [
+      "Si",
+      "Fe",
+      "Ti",
+      "Ne"
+    ]
+  },
+  {
+    "mbti": "ENFP",
+    "character": "果郡王",
+    "title": "自由理想家",
+    "id": "guojunwang",
+    "portrait": 9,
+    "virtues": [
+      "Ne",
+      "Fi"
+    ],
+    "trait": "荣格功能栈：主导 外倾直觉 Ne，辅助 内倾情感 Fi。真诚、行动快，强项是在冷宫规则外看见活路。",
+    "stack": [
+      "Ne",
+      "Fi",
+      "Te",
+      "Si"
+    ]
+  },
+  {
+    "mbti": "ESFP",
+    "character": "淳贵人",
+    "title": "气氛回血包",
+    "id": "chuner",
+    "portrait": 15,
+    "virtues": [
+      "Se",
+      "Fi"
+    ],
+    "trait": "荣格功能栈：主导 外倾感觉 Se，辅助 内倾情感 Fi。轻松感是天赋，进阶后能用天真化解紧张。",
+    "stack": [
+      "Se",
+      "Fi",
+      "Te",
+      "Ni"
+    ]
+  },
+  {
+    "mbti": "INTJ",
+    "character": "端妃",
+    "title": "长期伏线家",
+    "id": "duanfei",
+    "portrait": 12,
+    "virtues": [
+      "Ni",
+      "Te"
+    ],
+    "trait": "荣格功能栈：主导 内倾直觉 Ni，辅助 外倾思维 Te。忍得住，也等得起，擅长把十年前的线留到今天收。",
+    "stack": [
+      "Ni",
+      "Te",
+      "Fi",
+      "Se"
+    ]
+  },
+  {
+    "mbti": "INTP",
+    "character": "温实初",
+    "title": "证据洁癖师",
+    "id": "wenshichu",
+    "portrait": 10,
+    "virtues": [
+      "Ti",
+      "Ne"
+    ],
+    "trait": "荣格功能栈：主导 内倾思维 Ti，辅助 外倾直觉 Ne。用专业和证据抵抗混乱，是后宫里少见的理性锚点。",
+    "stack": [
+      "Ti",
+      "Ne",
+      "Si",
+      "Fe"
+    ]
+  },
+  {
+    "mbti": "ISTP",
+    "character": "叶澜依",
+    "title": "独行反骨派",
+    "id": "yelanli",
+    "portrait": 14,
+    "virtues": [
+      "Ti",
+      "Se"
+    ],
+    "trait": "荣格功能栈：主导 内倾思维 Ti，辅助 外倾感觉 Se。不爱解释，也不被关系绑架，行动像刀一样干净。",
+    "stack": [
+      "Ti",
+      "Se",
+      "Ni",
+      "Fe"
+    ]
+  },
+  {
+    "mbti": "ESFJ",
+    "character": "苏培盛",
+    "title": "场面润滑剂",
+    "id": "supeisheng",
+    "portrait": 11,
+    "virtues": [
+      "Fe",
+      "Si"
+    ],
+    "trait": "荣格功能栈：主导 外倾情感 Fe，辅助 内倾感觉 Si。知道每句话该递给谁，也知道什么时候装作没听见。",
+    "stack": [
+      "Fe",
+      "Si",
+      "Ne",
+      "Ti"
+    ]
+  },
+  {
+    "mbti": "ISFP",
+    "character": "浣碧",
+    "title": "自我确认型",
+    "id": "huanbi",
+    "portrait": 13,
+    "virtues": [
+      "Fi",
+      "Se"
+    ],
+    "trait": "荣格功能栈：主导 内倾情感 Fi，辅助 外倾感觉 Se。渴望被看见，进阶点是把情绪转成清楚的选择。",
+    "stack": [
+      "Fi",
+      "Se",
+      "Ni",
+      "Te"
+    ]
+  }
+]
