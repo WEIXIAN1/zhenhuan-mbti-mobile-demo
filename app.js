@@ -413,11 +413,11 @@ function getTargetChoice(round, target) {
     .sort((a, b) => scoreChoiceForTarget(b, target) - scoreChoiceForTarget(a, target))[0];
 }
 
-function buildMbtiFeedback(round, choice, alignment) {
-  const target = mbtiCast[state.targetIndex];
+function buildMbtiFeedback(round, choice, alignment, target = mbtiCast[state.targetIndex]) {
   const ideal = getTargetChoice(round, target);
   const gap = clamp(100 - alignment, 0, 100);
-  const verdict = ideal === choice ? "接近目标人格" : "与目标人格存在偏差";
+  const idealScore = scoreChoiceForTarget(ideal, target);
+  const verdict = alignment === 100 ? "达到满分契合度" : alignment === idealScore ? "本轮最高契合度" : alignment >= 80 ? "较接近目标人格" : "与目标人格存在偏差";
   const dominant = target.stack[0];
   const auxiliary = target.stack[1];
   const used = choice.traits.map((fn) => traits[fn]).join("、");
@@ -425,7 +425,12 @@ function buildMbtiFeedback(round, choice, alignment) {
   const lesson = round.lesson || "这个场景考验的是在压力下如何选择信息、关系和行动顺序。";
   const targetThinking = `${target.mbti} 通常先动用 ${traits[dominant]}，再由 ${traits[auxiliary]} 辅助。`;
   const targetChoice = `放在“${round.scene}”里，${target.character} 更可能选择「${ideal.label}」：${ideal.text}`;
-  const yourChoice = `你选择了「${choice.label}」，主要动用了 ${used}。它不是绝对错误，但和目标选择里的 ${idealUsed} 不完全一致。`;
+  const contrast = ideal === choice
+    ? "这正是本轮模型推荐的选择。"
+    : alignment === idealScore
+      ? `它和推荐选择（${idealUsed}）走的是不同决策路径，但综合契合度相同。`
+      : `与推荐选择（${idealUsed}）相比，这一路径的综合契合度较低，但不代表选择本身有对错。`;
+  const yourChoice = `你选择了「${choice.label}」，主要动用了 ${used}。${contrast}`;
   const note = "这里用 MBTI / 荣格功能作为大众化性格理解框架，不是临床诊断；重点是模拟“另一种人会优先看见什么”。";
 
   return {
@@ -604,6 +609,16 @@ async function copyShareLink() {
 }
 
 function encodeShare(data) {
+  const choices = data.recaps.map((item, i) => contentBundle.rounds[i]?.choices.findIndex(choice => choice.label === item.label));
+  if (choices.length === contentBundle.rounds.length && choices.every(i => Number.isInteger(i) && i >= 0 && i <= 3)) {
+    const rebuilt = rebuildSharedReport(data.currentIndex, data.targetIndex, choices.join(""));
+    // Keep legacy snapshots if they use an older scoring/content revision.
+    if (rebuilt.score === data.score && rebuilt.xp === data.xp &&
+        Object.keys(traits).every(key => rebuilt.traitScores[key] === data.traitScores[key]) &&
+        rebuilt.recaps.every((item, i) => item.alignment === data.recaps[i].alignment)) {
+      return btoa(JSON.stringify({v: 3, c: data.currentIndex, t: data.targetIndex, q: choices.join("")}));
+    }
+  }
   const compact = {
     v: 2,
     c: data.currentIndex,
@@ -624,6 +639,25 @@ function encodeShare(data) {
   return btoa(unescape(encodeURIComponent(json)));
 }
 
+function rebuildSharedReport(currentIndex, targetIndex, choices) {
+  const target = mbtiCast[targetIndex];
+  const traitScores = makeTraitScores();
+  let xp = 0;
+  const recaps = contentBundle.rounds.map((round, i) => {
+    const choice = round.choices[Number(choices[i])];
+    const alignment = scoreChoiceForTarget(choice, target);
+    const gained = Math.round(alignment / 5);
+    xp += gained;
+    choice.traits.forEach(trait => { traitScores[trait] += choice.fit * 6 + getFunctionWeight(trait, target); });
+    return {
+      round: round.scene, label: choice.label, recap: choice.recap,
+      traits: choice.traits, gained, alignment,
+      feedback: buildMbtiFeedback(round, choice, alignment, target).short,
+    };
+  });
+  return {currentIndex, targetIndex, score: calculateScore(recaps), xp, traitScores, recaps};
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -636,8 +670,12 @@ function parseShareHash() {
     const validPersona = (index) => Number.isInteger(index) && index >= 0 && index < mbtiCast.length;
     const inRange = (value, lower, upper) => Number.isFinite(value) && value >= lower && value <= upper;
     const safeText = (value, max) => typeof value === "string" && value.length <= max;
-    if (!compact || compact.v !== 2 || !validPersona(compact.c) || !validPersona(compact.t) ||
-        compact.c === compact.t || !inRange(compact.s, 0, 100) || !inRange(compact.x, 0, 200) ||
+    if (!compact || !validPersona(compact.c) || !validPersona(compact.t) || compact.c === compact.t) return null;
+    if (compact.v === 3) {
+      if (typeof compact.q !== "string" || compact.q.length !== contentBundle.rounds.length || !/^[0-3]+$/.test(compact.q)) return null;
+      return rebuildSharedReport(compact.c, compact.t, compact.q);
+    }
+    if (compact.v !== 2 || !inRange(compact.s, 0, 100) || !inRange(compact.x, 0, 200) ||
         !Array.isArray(compact.r) || compact.r.length !== contentBundle.rounds.length ||
         !compact.ts || typeof compact.ts !== "object" || Array.isArray(compact.ts)) return null;
     if (!Object.values(compact.ts).every((value) => inRange(value, -100, 1000))) return null;
@@ -652,7 +690,14 @@ function parseShareHash() {
       score: compact.s,
       xp: compact.x,
       traitScores: normalizeTraitScores(compact.ts),
-      recaps: compact.r || [],
+      recaps: compact.r.map((item, i) => {
+        const round = contentBundle.rounds[i];
+        const choice = round.choices.find(c => c.label === item.label);
+        const target = mbtiCast[compact.t];
+        return scoreChoiceForTarget(choice, target) === item.alignment
+          ? {...item, feedback: buildMbtiFeedback(round, choice, item.alignment, target).short}
+          : item;
+      }),
     };
   } catch {
     return null;
