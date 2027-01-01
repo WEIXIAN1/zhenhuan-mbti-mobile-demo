@@ -82,16 +82,27 @@ const result = vm.runInContext(`
         assert.equal(roundtrip.targetIndex, t);
         assert.equal(roundtrip.score, report.score);
         assert.equal(roundtrip.recaps.length, 10);
+        assert.equal(JSON.stringify(roundtrip.traitScores), JSON.stringify(report.traitScores));
+        assert.equal(roundtrip.xp, report.xp);
+        assert.equal(JSON.stringify(roundtrip.recaps), JSON.stringify(report.recaps));
+        assert.ok(location.hash.length <= 80, "choice-only hash should stay compact");
         combinations++;
       }
     }
     for (const target of mbtiCast) for (const round of contentBundle.rounds) for (const choice of round.choices) {
       const score = scoreChoiceForTarget(choice, target);
       assert.ok(Number.isFinite(score) && score >= 0 && score <= 100);
+      const feedback = buildMbtiFeedback(round, choice, score, target);
+      if (score === 100) assert.ok(!feedback.short.includes("存在偏差"));
+      if (choice === getTargetChoice(round, target)) assert.ok(feedback.yourChoice.includes("正是本轮模型推荐"));
       pairScores++;
     }
     const previousHash = location.hash;
     const payload = JSON.parse(decodeURIComponent(escape(atob(previousHash.slice(7)))));
+    assert.equal(payload.v, 3);
+    const badChoices = {...payload, q:"9999999999"};
+    location.hash = "#share=" + btoa(JSON.stringify(badChoices));
+    assert.equal(parseShareHash(), null);
     payload.c = -1;
     location.hash = "#share=" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     assert.equal(parseShareHash(), null);
@@ -99,6 +110,13 @@ const result = vm.runInContext(`
     assert.equal(parseShareHash(), null);
     location.hash = previousHash;
     const decoded = parseShareHash();
+    const legacy = {v:2,c:decoded.currentIndex,t:decoded.targetIndex,s:decoded.score,x:decoded.xp,ts:decoded.traitScores,r:decoded.recaps.map(item=>({...item,feedback:"旧版反馈"}))};
+    location.hash = "#share=" + btoa(unescape(encodeURIComponent(JSON.stringify(legacy))));
+    const old = parseShareHash();
+    assert.equal(old.score, decoded.score);
+    assert.equal(old.recaps.length, 10);
+    assert.equal(old.recaps[0].feedback, decoded.recaps[0].feedback);
+    location.hash = previousHash;
     decoded.recaps[0].feedback = '<img src=x onerror=alert(1)>';
     renderReport(decoded);
     assert.ok(el.recapList.innerHTML.includes("&lt;img"));
