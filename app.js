@@ -88,6 +88,7 @@ const spriteEls = {
 function init() {
   renderMenu();
   bindEvents();
+  window.ZH_MEDIA.init();
   const shared = parseShareHash();
   if (shared) {
     applySharedReport(shared);
@@ -273,6 +274,7 @@ function renderRound() {
   if (!round) {
     renderReport();
     showScreen("report");
+    window.ZH_MEDIA.cue("feedback");
     return;
   }
 
@@ -295,6 +297,8 @@ function renderRound() {
 }
 
 function renderChoices(round) {
+  if (state.rounds[state.roundIndex] !== round) return;
+  const expectedRoundIndex = state.roundIndex;
   const keys = ["A", "B", "C", "D"];
   el.choicePanel.hidden = false;
   el.choicePanel.innerHTML = round.choices
@@ -308,13 +312,19 @@ function renderChoices(round) {
     .join("");
 
   el.choicePanel.querySelectorAll("button").forEach((button) => {
-    button.addEventListener("click", () => chooseOption(Number(button.dataset.choice)));
+    button.addEventListener("click", () => chooseOption(Number(button.dataset.choice), expectedRoundIndex));
   });
 }
 
-function chooseOption(choiceIndex) {
+function chooseOption(choiceIndex, expectedRoundIndex = state.roundIndex) {
   const round = state.rounds[state.roundIndex];
+  if (!round || isTyping || el.choicePanel.hidden ||
+      expectedRoundIndex !== state.roundIndex ||
+      !Number.isInteger(choiceIndex) || !round.choices[choiceIndex]) return;
+  // Lock immediately: stale or rapid duplicate clicks must not score the next round.
+  el.choicePanel.hidden = true;
   const choice = round.choices[choiceIndex];
+  window.ZH_MEDIA.cue("choice");
   const target = mbtiCast[state.targetIndex];
   const alignment = scoreChoiceForTarget(choice, target);
   const gained = Math.round(alignment / 5);
@@ -340,10 +350,12 @@ function chooseOption(choiceIndex) {
 }
 
 function nextRound() {
+  if (el.nextBtn.hidden) return;
   if (isTyping) {
     finishTyping();
     return;
   }
+  window.ZH_MEDIA.cue("transition");
   renderRound();
 }
 
@@ -462,8 +474,8 @@ function renderReport(data = getReportData()) {
     .map(
       (item, index) => `
         <div class="recap-item">
-          <strong>${index + 1}. ${item.round} · ${item.label} · 契合 ${item.alignment ?? item.gained * 5}%</strong>
-          ${item.feedback || item.recap}
+          <strong>${index + 1}. ${escapeHtml(item.round)} · ${escapeHtml(item.label)} · 契合 ${item.alignment ?? item.gained * 5}%</strong>
+          ${escapeHtml(item.feedback || item.recap)}
         </div>
       `,
     )
@@ -471,7 +483,7 @@ function renderReport(data = getReportData()) {
 
   el.growthBox.innerHTML =
     missing.length > 0
-      ? `你最接近 ${target.character} 的名场面是：${best.map((item) => item.round).join("、")}。<br>下一步要补的是目标功能栈里的：${missing.map((key) => traits[key]).join("、")}。`
+      ? `你最接近 ${target.character} 的名场面是：${best.map((item) => escapeHtml(item.round)).join("、")}。<br>下一步要补的是目标功能栈里的：${missing.map((key) => traits[key]).join("、")}。`
       : `这一局已经覆盖 ${target.character} 的前两位功能：${target.virtues.map((key) => traits[key]).join("、")}。`;
 
   el.shareLine.textContent = makeShareCopy(data);
@@ -612,11 +624,28 @@ function encodeShare(data) {
   return btoa(unescape(encodeURIComponent(json)));
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+
 function parseShareHash() {
-  if (!location.hash.startsWith("#share=")) return null;
+  if (!location.hash.startsWith("#share=") || location.hash.length > 24000) return null;
   try {
     const compact = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7)))));
-    if (compact.v !== 2) return null;
+    const validPersona = (index) => Number.isInteger(index) && index >= 0 && index < mbtiCast.length;
+    const inRange = (value, lower, upper) => Number.isFinite(value) && value >= lower && value <= upper;
+    const safeText = (value, max) => typeof value === "string" && value.length <= max;
+    if (!compact || compact.v !== 2 || !validPersona(compact.c) || !validPersona(compact.t) ||
+        compact.c === compact.t || !inRange(compact.s, 0, 100) || !inRange(compact.x, 0, 200) ||
+        !Array.isArray(compact.r) || compact.r.length !== contentBundle.rounds.length ||
+        !compact.ts || typeof compact.ts !== "object" || Array.isArray(compact.ts)) return null;
+    if (!Object.values(compact.ts).every((value) => inRange(value, -100, 1000))) return null;
+    if (!compact.r.every((item, i) => item &&
+        item.round === contentBundle.rounds[i].scene &&
+        contentBundle.rounds[i].choices.some(choice => choice.label === item.label) &&
+        inRange(item.gained, 0, 20) && inRange(item.alignment, 0, 100) &&
+        safeText(item.recap, 2000) && safeText(item.feedback, 400))) return null;
     return {
       currentIndex: compact.c,
       targetIndex: compact.t,
@@ -633,11 +662,11 @@ function parseShareHash() {
 function normalizeTraitScores(raw = {}) {
   const scores = makeTraitScores();
   Object.entries(raw || {}).forEach(([key, value]) => {
-    if (key in scores) {
+    if (Object.hasOwn(scores, key)) {
       scores[key] += value;
       return;
     }
-    const mapped = choiceFunctionMap[key] || [];
+    const mapped = Object.hasOwn(choiceFunctionMap, key) ? choiceFunctionMap[key] : [];
     mapped.forEach((fn) => {
       scores[fn] += Math.round(value / mapped.length);
     });
@@ -670,6 +699,7 @@ function setSceneArt(index = 0) {
   const row = Math.floor(index / 5);
   el.playSceneBg.style.setProperty("--scene-x", `${(col * 100) / 4}%`);
   el.playSceneBg.style.setProperty("--scene-y", `${row * 100}%`);
+  window.ZH_MEDIA.scene(index);
 }
 
 function setSpeakerAvatar(id) {
@@ -861,9 +891,16 @@ function finishTyping() {
 }
 
 function showScreen(name) {
+  if (name === "menu") {
+    window.clearInterval(typingTimer);
+    isTyping = false;
+    afterTyping = null;
+    el.choicePanel.hidden = true;
+  }
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.classList.toggle("is-active", screen.dataset.screen === name);
   });
+  window.ZH_MEDIA.screen(name);
 }
 
 function makeTraitScores() {

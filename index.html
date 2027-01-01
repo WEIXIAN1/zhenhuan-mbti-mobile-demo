@@ -18,12 +18,13 @@
     <meta name="theme-color" content="#461018" />
     <link rel="preload" as="image" href="./assets/zhenhuan-bg.webp" />
     <link rel="preload" as="image" href="./assets/mbti-atlas.webp" />
-    <link rel="stylesheet" href="./mobile.css" />
+    <link rel="stylesheet" href="./mobile.css?v=20270101-1" />
   </head>
   <body>
     <main class="game-shell">
       <section class="screen menu-screen is-active" data-screen="menu">
         <div class="scene-bg" aria-hidden="true"></div>
+        <video class="cinematic-video" id="menuFilm" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="menu-shade" aria-hidden="true"></div>
 
         <div class="menu-layout">
@@ -34,6 +35,10 @@
               选“现在的你”和“想成为的宫斗人格”。十个名场面里，每一次选择都会推演后果，并拆解目标人格为什么会那样判断。
             </p>
             <button class="start-btn" id="startBtn" type="button">入局试炼</button>
+            <div class="media-settings" aria-label="视听设置">
+              <button class="media-toggle" type="button" data-media-toggle="music" aria-pressed="false">声音关</button>
+              <button class="media-toggle" type="button" data-media-toggle="motion" aria-pressed="true">动效开</button>
+            </div>
           </section>
 
           <section class="selector-board">
@@ -70,6 +75,7 @@
 
       <section class="screen play-screen" data-screen="play">
         <div class="scene-bg" id="playSceneBg" aria-hidden="true"></div>
+        <video class="cinematic-video" id="sceneFilm" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="vignette" aria-hidden="true"></div>
 
         <header class="hud">
@@ -79,6 +85,10 @@
             <strong id="sceneName"></strong>
           </div>
           <div class="stat-strip" id="statStrip"></div>
+          <div class="media-settings hud-media" aria-label="视听设置">
+            <button class="media-toggle" type="button" data-media-toggle="music" aria-pressed="false">声音关</button>
+            <button class="media-toggle" type="button" data-media-toggle="motion" aria-pressed="true">动效开</button>
+          </div>
         </header>
 
         <details class="goal-card parchment-card" id="goalCard">
@@ -126,6 +136,7 @@
 
       <section class="screen report-screen" data-screen="report">
         <div class="scene-bg" aria-hidden="true"></div>
+        <video class="cinematic-video" id="reportFilm" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="menu-shade" aria-hidden="true"></div>
 
         <div class="report-layout">
@@ -163,6 +174,10 @@
             </div>
             <div class="recap-list" id="recapList"></div>
             <div class="growth-box" id="growthBox"></div>
+            <div class="media-settings" aria-label="视听设置">
+              <button class="media-toggle" type="button" data-media-toggle="music" aria-pressed="false">声音关</button>
+              <button class="media-toggle" type="button" data-media-toggle="motion" aria-pressed="true">动效开</button>
+            </div>
             <div class="ending-actions">
               <button class="ghost-btn" id="copyLinkBtn" type="button">复制分享链接</button>
               <button class="start-btn" id="againBtn" type="button">再测一局</button>
@@ -174,6 +189,7 @@
     </main>
 
     <script src="./content.js?v=20261230-2"></script>
-    <script src="./app.js?v=20261230-2"></script>
+    <script src="./media.js?v=20270101-1"></script>
+    <script src="./app.js?v=20270101-1"></script>
   </body>
 </html>
